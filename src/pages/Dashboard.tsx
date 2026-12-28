@@ -1,16 +1,12 @@
-﻿import { Link } from 'react-router-dom';
-import {
-  CreditCard,
-  PieChart,
-  Sparkles,
-} from 'lucide-react';
-import { useTransactions, useTransactionStats } from '@/hooks/useTransactions';
-import { useBudgets } from '@/hooks/useBudgets';
-import { useFinancialHealth } from '@/hooks/useFinancialHealth';
-import { useAuth } from '@/context/AuthContext';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { EmptyState } from '@/components/ui/EmptyState';
+﻿import { Link } from "react-router-dom";
+import { CreditCard, PieChart, Sparkles } from "lucide-react";
+import { useTransactions, useTransactionStats } from "@/hooks/useTransactions";
+import { useBudgets } from "@/hooks/useBudgets";
+import { useFinancialHealth } from "@/hooks/useFinancialHealth";
+import { useAuth } from "@/context/AuthContext";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   ResponsiveContainer,
   LineChart,
@@ -24,50 +20,80 @@ import {
   PieChart as RechartsPieChart,
   Pie,
   Cell,
-} from 'recharts';
-import { formatCurrency, formatDate, getShortMonthName, cn } from '@/lib/utils';
+} from "recharts";
+import { formatCurrency, formatDate, getShortMonthName, cn } from "@/lib/utils";
 
-const COLORS = ['#8B5CF6', '#22D3EE', '#34D399', '#FBBF24', '#A78BFA', '#FB7185'];
+const COLORS = [
+  "#8B5CF6",
+  "#22D3EE",
+  "#34D399",
+  "#FBBF24",
+  "#A78BFA",
+  "#FB7185",
+];
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const currency = user?.currency || 'USD';
+  const currency = user?.currency || "USD";
   const { transactions, loading, error } = useTransactions();
   const { budgets } = useBudgets();
-  const {
-    totalIncome,
-    totalExpenses,
-    balance,
-    categorySpending,
-    monthlyData,
-    transactionCount,
-  } = useTransactionStats(transactions);
+  const { balance, categorySpending, monthlyData, transactionCount } =
+    useTransactionStats(transactions);
 
   const health = useFinancialHealth(transactions);
   const currentMonth = new Date().toISOString().slice(0, 7);
   const currentBudget = budgets.find((b) => b.month === currentMonth);
-  const monthlyBudgetLimit = currentBudget?.total_limit ?? user?.monthly_budget_limit ?? 0;
-  const monthExpenses = transactions
-    .filter((t) => t.type === 'expense' && t.date.startsWith(currentMonth))
+  const monthlyBudgetLimit =
+    currentBudget?.total_limit ?? user?.monthly_budget_limit ?? 0;
+  const monthIncome = transactions
+    .filter((t) => t.type === "income" && t.date.startsWith(currentMonth))
     .reduce((sum, t) => sum + t.amount, 0);
+  const monthExpenses = transactions
+    .filter((t) => t.type === "expense" && t.date.startsWith(currentMonth))
+    .reduce((sum, t) => sum + t.amount, 0);
+  const monthNet = monthIncome - monthExpenses;
+  const monthTransactionCount = transactions.filter((t) =>
+    t.date.startsWith(currentMonth),
+  ).length;
+  const hasBudget = monthlyBudgetLimit > 0;
   const remainingBudget = monthlyBudgetLimit - monthExpenses;
+  const usagePercent = hasBudget
+    ? Math.min(100, (monthExpenses / monthlyBudgetLimit) * 100)
+    : 0;
+  const monthLabel = `${MONTHS[parseInt(currentMonth.slice(5, 7), 10) - 1]} ${currentMonth.slice(0, 4)}`;
 
   const recentTransactions = transactions.slice(0, 5);
 
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          {[1, 2, 3, 4].map((i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
-        <div className="space-y-6">
-          <div className="flex gap-4">
-            <SkeletonCard wide className="flex-1" />
-            <SkeletonCard wide className="flex-1" />
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <div className="lg:col-span-3">
+            <SkeletonCard />
           </div>
-          <SkeletonCard wide className="mt-4" />
+          <div className="lg:col-span-2">
+            <SkeletonCard />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
         </div>
       </div>
     );
@@ -92,63 +118,176 @@ export default function Dashboard() {
         </div>
         <Link
           to="/transactions"
-          className="ml-auto inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-white shadow-lg shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-primary/30 md:ml-0"
+          className="ml-auto inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-white shadow-lg shadow-black/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-black/35 md:ml-0"
         >
           Add Transaction
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard
-          title="Total Balance"
-          value={formatCurrency(balance, currency)}
-          change={balance >= 0 ? '+' : '-'}
-          changeValue={Math.abs(balance)}
-          icon={<CreditCard className="h-5 w-5" />}
-          iconBg="bg-primary/10"
-          iconClass="text-primary"
-          trend={balance >= 0 ? 'positive' : 'negative'}
-          currency={currency}
-        />
-        <StatCard
-          title="Total Income"
-          value={formatCurrency(totalIncome, currency)}
-          change="+"
-          changeValue={totalIncome}
-          iconClass="text-positive"
-          iconBg="bg-positive/10"
-          trend="positive"
-          currency={currency}
-        />
-        <StatCard
-          title="Total Expenses"
-          value={formatCurrency(totalExpenses, currency)}
-          change="-"
-          changeValue={totalExpenses}
-          iconClass="text-red-400"
-          iconBg="bg-red-500/10"
-          trend="negative"
-          currency={currency}
-        />
-        <StatCard
-          title="Remaining Budget"
-          value={formatCurrency(remainingBudget, currency)}
-          change={remainingBudget >= 0 ? '+' : '-'}
-          changeValue={Math.abs(remainingBudget)}
-          iconClass={remainingBudget >= 0 ? 'text-positive' : 'text-warning'}
-          iconBg={remainingBudget >= 0 ? 'bg-positive/10' : 'bg-warning/10'}
-          trend={remainingBudget >= 0 ? 'positive' : 'negative'}
-          currency={currency}
-        />
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <Card className="lg:col-span-3">
+          <div className="p-6 md:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {monthLabel} · Budget
+                </p>
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                  {!hasBudget
+                    ? "No budget set"
+                    : remainingBudget >= 0
+                      ? "You are on track"
+                      : "Budget exceeded"}
+                </h2>
+              </div>
+              <Badge
+                variant={
+                  !hasBudget
+                    ? "secondary"
+                    : remainingBudget >= 0
+                      ? "success"
+                      : "destructive"
+                }
+              >
+                {!hasBudget
+                  ? "No budget"
+                  : remainingBudget >= 0
+                    ? "On track"
+                    : "Over budget"}
+              </Badge>
+            </div>
+
+            <p className="mt-3 text-sm text-muted-foreground">
+              {hasBudget
+                ? `You've spent ${formatCurrency(monthExpenses, currency)} of your ${formatCurrency(monthlyBudgetLimit, currency)} budget.`
+                : "Set a monthly budget to see how your spending is tracking."}
+            </p>
+
+            {hasBudget ? (
+              <>
+                <div
+                  className="mt-6 h-2.5 rounded-full bg-surface"
+                  role="progressbar"
+                  aria-valuenow={Math.round(usagePercent)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="Budget used"
+                >
+                  <div
+                    className={cn(
+                      "h-2.5 rounded-full",
+                      remainingBudget >= 0 ? "bg-primary" : "bg-red-500",
+                    )}
+                    style={{ width: `${usagePercent}%` }}
+                  />
+                </div>
+                <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{Math.round(usagePercent)}% used</span>
+                  <span>{formatCurrency(remainingBudget, currency)} left</span>
+                </div>
+              </>
+            ) : (
+              <div className="mt-6 rounded-xl border border-border bg-surface/50 p-4 text-sm text-muted-foreground">
+                No budget limit configured for this month.
+              </div>
+            )}
+
+            <div className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Balance</p>
+                <p className="mt-1 text-lg font-semibold text-foreground">
+                  {formatCurrency(balance, currency)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Net this month</p>
+                <p
+                  className={cn(
+                    "mt-1 text-lg font-semibold",
+                    monthNet >= 0 ? "text-positive" : "text-red-400",
+                  )}
+                >
+                  {monthNet >= 0 ? "+" : "-"}
+                  {formatCurrency(Math.abs(monthNet), currency)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-2 flex flex-col">
+          <div className="flex flex-1 flex-col p-6 md:p-8">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-foreground">
+                This month
+              </h2>
+              <span className="text-xs text-muted-foreground">
+                {monthTransactionCount} this month
+              </span>
+            </div>
+            <dl className="mt-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <dt className="text-sm text-muted-foreground">Earned</dt>
+                <dd className="text-sm font-medium text-foreground">
+                  {formatCurrency(monthIncome, currency)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-sm text-muted-foreground">Spent</dt>
+                <dd className="text-sm font-medium text-foreground">
+                  {formatCurrency(monthExpenses, currency)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-sm text-muted-foreground">Net</dt>
+                <dd
+                  className={cn(
+                    "text-sm font-semibold",
+                    monthNet >= 0 ? "text-positive" : "text-red-400",
+                  )}
+                >
+                  {monthNet >= 0 ? "+" : "-"}
+                  {formatCurrency(Math.abs(monthNet), currency)}
+                </dd>
+              </div>
+            </dl>
+            <div className="mt-6 border-t border-border pt-4">
+              <div className="flex items-center justify-between">
+                <dt className="text-sm text-muted-foreground">Health score</dt>
+                <dd
+                  className="text-lg font-bold"
+                  style={{ color: getHealthColor(health.score) }}
+                >
+                  {health.score}
+                </dd>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {health.level}
+              </p>
+            </div>
+            {health.suggestions[0] && (
+              <p className="mt-4 text-xs text-muted-foreground">
+                {health.suggestions[0]}
+              </p>
+            )}
+          </div>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <HealthCard health={health} />
         <MonthlyChartCard monthlyData={monthlyData} />
-        <BreakdownCard categorySpending={categorySpending} currency={currency} />
+        <BreakdownCard
+          categorySpending={categorySpending}
+          currency={currency}
+        />
       </div>
 
-      <RecentTransactionsCard recentTransactions={recentTransactions} transactionCount={transactionCount} currency={currency} />
+      <RecentTransactionsCard
+        recentTransactions={recentTransactions}
+        transactionCount={transactionCount}
+        currency={currency}
+      />
     </div>
   );
 }
@@ -167,51 +306,6 @@ function SkeletonCard(_props: { wide?: boolean; className?: string }) {
   );
 }
 
-function StatCard({
-  title,
-  value,
-  change,
-  changeValue,
-  icon,
-  iconClass,
-  iconBg,
-  trend,
-  currency,
-}: {
-  title: string;
-  value: string;
-  change: string;
-  changeValue: number;
-  icon?: React.ReactNode;
-  iconClass?: string;
-  iconBg: string;
-  trend: 'positive' | 'negative';
-  currency: string;
-}) {
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle className="text-sm">{title}</CardTitle>
-        </div>
-        {icon && (
-          <div className={cn('p-2 rounded-xl', iconBg, iconClass)}>{icon}</div>
-        )}
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-bold text-foreground">{value}</span>
-        </div>
-        <div className="flex items-center gap-1 mt-2">
-          <span className={`text-xs font-medium ${trend === 'positive' ? 'text-positive' : 'text-red-400'}`}>
-            {change}{formatCurrency(changeValue, currency)}
-          </span>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function HealthCard({ health }: { health: any }) {
   return (
     <Card>
@@ -225,7 +319,14 @@ function HealthCard({ health }: { health: any }) {
         <div className="flex flex-col items-center justify-center py-6">
           <div className="relative">
             <svg className="w-24 h-24" viewBox="0 0 36 36">
-              <circle cx="18" cy="18" r="14.5" fill="none" stroke="#1e293b" strokeWidth="3" />
+              <circle
+                cx="18"
+                cy="18"
+                r="14.5"
+                fill="none"
+                stroke="#1e293b"
+                strokeWidth="3"
+              />
               <circle
                 cx="18"
                 cy="18"
@@ -239,14 +340,24 @@ function HealthCard({ health }: { health: any }) {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-bold text-foreground">{health.score}</span>
+              <span className="text-3xl font-bold text-foreground">
+                {health.score}
+              </span>
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 / 100
               </span>
             </div>
           </div>
           <Badge
-            variant={health.level === 'excellent' ? 'success' : health.level === 'good' ? 'secondary' : health.level === 'fair' ? 'warning' : 'destructive'}
+            variant={
+              health.level === "excellent"
+                ? "success"
+                : health.level === "good"
+                  ? "secondary"
+                  : health.level === "fair"
+                    ? "warning"
+                    : "destructive"
+            }
             className="mt-4"
           >
             {health.level.charAt(0).toUpperCase() + health.level.slice(1)}
@@ -255,9 +366,16 @@ function HealthCard({ health }: { health: any }) {
 
         <div className="mt-6 space-y-4">
           {health.factors.map((factor: any) => (
-            <div key={factor.name} className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">{factor.name}</span>
-              <span className="text-sm font-medium text-foreground">{factor.score}</span>
+            <div
+              key={factor.name}
+              className="flex items-center justify-between"
+            >
+              <span className="text-sm text-muted-foreground">
+                {factor.name}
+              </span>
+              <span className="text-sm font-medium text-foreground">
+                {factor.score}
+              </span>
             </div>
           ))}
           <div className="mt-4 pt-4 border-t border-border">
@@ -266,7 +384,10 @@ function HealthCard({ health }: { health: any }) {
             </h4>
             <ul className="space-y-2">
               {health.suggestions.map((s: string, i: number) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                <li
+                  key={i}
+                  className="flex items-start gap-2 text-sm text-muted-foreground"
+                >
                   <Sparkles className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                   <span>{s}</span>
                 </li>
@@ -284,7 +405,9 @@ function MonthlyChartCard({ monthlyData }: { monthlyData: any[] }) {
     <Card>
       <CardHeader>
         <CardTitle>Monthly Spending</CardTitle>
-        <p className="text-xs text-muted-foreground">Income vs expenses over time</p>
+        <p className="text-xs text-muted-foreground">
+          Income vs expenses over time
+        </p>
       </CardHeader>
       <CardContent className="pt-0">
         <div className="h-[320px] w-full">
@@ -300,7 +423,11 @@ function MonthlyChartCard({ monthlyData }: { monthlyData: any[] }) {
                   <stop offset="95%" stopColor="#FB7185" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="#1e293b"
+                vertical={false}
+              />
               <XAxis
                 dataKey="name"
                 tickFormatter={(value: string) => getShortMonthName(value)}
@@ -309,12 +436,17 @@ function MonthlyChartCard({ monthlyData }: { monthlyData: any[] }) {
                 axisLine={false}
                 tickLine={false}
               />
-              <YAxis stroke="#94a3b8" fontSize="10" axisLine={false} tickLine={false} />
+              <YAxis
+                stroke="#94a3b8"
+                fontSize="10"
+                axisLine={false}
+                tickLine={false}
+              />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#161f2e',
-                  border: '1px solid #273044',
-                  borderRadius: '8px',
+                  backgroundColor: "#161f2e",
+                  border: "1px solid #273044",
+                  borderRadius: "8px",
                 }}
               />
               <Legend verticalAlign="top" align="right" height={36} />
@@ -358,7 +490,13 @@ function MonthlyChartCard({ monthlyData }: { monthlyData: any[] }) {
   );
 }
 
-function BreakdownCard({ categorySpending, currency }: { categorySpending: any[]; currency: string }) {
+function BreakdownCard({
+  categorySpending,
+  currency,
+}: {
+  categorySpending: any[];
+  currency: string;
+}) {
   return (
     <Card>
       <CardHeader>
@@ -387,18 +525,24 @@ function BreakdownCard({ categorySpending, currency }: { categorySpending: any[]
                     labelLine={false}
                   >
                     {categorySpending.slice(0, 6).map((entry, index) => (
-                      <Cell key={entry.category} fill={COLORS[index % COLORS.length]} />
+                      <Cell
+                        key={entry.category}
+                        fill={COLORS[index % COLORS.length]}
+                      />
                     ))}
                   </Pie>
                 </RechartsPieChart>
               </div>
               <div className="space-y-2">
                 {categorySpending.slice(0, 5).map((entry) => (
-                  <div key={entry.category} className="flex items-center justify-between py-2">
+                  <div
+                    key={entry.category}
+                    className="flex items-center justify-between py-2"
+                  >
                     <div className="flex items-center gap-2">
                       <div
                         className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: entry.color || '#8B5CF6' }}
+                        style={{ backgroundColor: entry.color || "#8B5CF6" }}
                       />
                       <span className="text-sm text-muted-foreground truncate w-24">
                         {entry.category}
@@ -442,7 +586,10 @@ function RecentTransactionsCard({
             Your latest financial activity
           </p>
         </div>
-        <Link to="/transactions" className="text-sm font-medium text-primary hover:underline">
+        <Link
+          to="/transactions"
+          className="inline-flex items-center min-h-11 text-sm font-medium text-[#A78BFA] hover:underline"
+        >
           View all
         </Link>
       </CardHeader>
@@ -455,7 +602,7 @@ function RecentTransactionsCard({
             action={
               <Link
                 to="/transactions"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-white shadow-lg shadow-primary/20 transition-all duration-200 hover:bg-primary-hover"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-white shadow-lg shadow-black/25 transition-all duration-200 hover:bg-primary-hover"
               >
                 Add Transaction
               </Link>
@@ -485,15 +632,22 @@ function RecentTransactionsCard({
                       {t.description}
                     </td>
                     <td className="py-4 pl-2">
-                      <Badge variant={t.type === 'income' ? 'success' : 'default'} className="text-xs">
+                      <Badge
+                        variant={t.type === "income" ? "success" : "default"}
+                        className="text-xs"
+                      >
                         {t.category}
                       </Badge>
                     </td>
                     <td className="py-4 pr-2 text-sm font-medium text-right">
-                      {t.type === 'income' ? (
-                        <span className="text-positive">+{formatCurrency(t.amount, currency)}</span>
+                      {t.type === "income" ? (
+                        <span className="text-positive">
+                          +{formatCurrency(t.amount, currency)}
+                        </span>
                       ) : (
-                        <span className="text-red-400">-{formatCurrency(t.amount, currency)}</span>
+                        <span className="text-red-400">
+                          -{formatCurrency(t.amount, currency)}
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -508,9 +662,8 @@ function RecentTransactionsCard({
 }
 
 function getHealthColor(score: number): string {
-  if (score >= 80) return '#34D399';
-  if (score >= 60) return '#22D3EE';
-  if (score >= 40) return '#FBBF24';
-  return '#FB7185';
+  if (score >= 80) return "#34D399";
+  if (score >= 60) return "#22D3EE";
+  if (score >= 40) return "#FBBF24";
+  return "#FB7185";
 }
-

@@ -129,7 +129,7 @@ export default function Settings() {
                     onClick={() => handleThemeChange(t as 'dark' | 'light')}
                     className={`flex-1 py-3 rounded-xl border text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                       formData.theme === t
-                        ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20'
+                        ? 'bg-primary text-white border-primary shadow-lg shadow-black/25'
                         : 'bg-surface text-foreground border-border hover:border-primary'
                     }`}
                   >

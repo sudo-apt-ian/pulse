@@ -45,14 +45,14 @@ export function Sidebar({ isOpen, onClose, userBalance, userCurrency, onSignOut 
       <div className="flex h-full flex-col">
         <div className="h-16 flex items-center justify-between px-6 border-b border-border">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary-gradient flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-primary/40">
+            <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-white font-bold text-xs shadow-lg shadow-black/30">
               P
             </div>
             <span className="text-lg font-bold text-foreground tracking-tight">PULSE</span>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
+            className="rounded-lg h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -75,7 +75,7 @@ export function Sidebar({ isOpen, onClose, userBalance, userCurrency, onSignOut 
                   className={cn(
                     'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200',
                     isActive
-                      ? 'bg-card border border-primary text-primary shadow-lg shadow-primary/10'
+                      ? 'bg-card border border-primary text-[#C4B5FD] shadow-lg shadow-black/10'
                       : 'text-muted-foreground hover:bg-surface hover:text-foreground',
                   )}
                 >
@@ -113,7 +113,7 @@ export function Sidebar({ isOpen, onClose, userBalance, userCurrency, onSignOut 
         <div className="h-16 px-6 border-t border-border flex items-center justify-between">
           <button
             onClick={onSignOut}
-            className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors"
+            className="flex items-center gap-2 rounded-lg px-3 min-h-11 text-sm text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors"
             aria-label="Sign out"
           >
             <LogOut className="h-5 w-5" />
@@ -121,7 +121,7 @@ export function Sidebar({ isOpen, onClose, userBalance, userCurrency, onSignOut 
           </button>
           <button
             onClick={onClose}
-            className="rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-surface transition-colors md:hidden"
+            className="rounded-lg h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface transition-colors md:hidden"
             aria-label="Close sidebar"
           >
             <ChevronRight className="h-4 w-4 rotate-180" />
@@ -140,7 +140,7 @@ export function SidebarTrigger({ onOpen }: SidebarTriggerProps) {
   return (
     <button
       onClick={onOpen}
-      className="rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-surface transition-colors md:hidden"
+      className="rounded-lg h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-surface transition-colors md:hidden"
     >
       <Menu className="h-5 w-5" />
     </button>

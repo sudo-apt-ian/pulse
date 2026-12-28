@@ -21,7 +21,7 @@ export function Button({
 
   const variants = {
     default:
-      'bg-primary text-white hover:bg-primary-hover focus:ring-primary shadow-lg shadow-primary/20 hover:shadow-primary/30 transform hover:-translate-y-0.5',
+      'bg-primary text-white hover:bg-primary-hover focus:ring-primary shadow-lg shadow-black/25 hover:shadow-black/35 transform hover:-translate-y-0.5',
     destructive:
       'bg-red-500 text-white hover:bg-red-600 focus:ring-red-500',
     outline:

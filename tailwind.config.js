@@ -16,9 +16,9 @@ export default {
         popover: "#161F2E",
         "popover-foreground": "#F9FAFB",
         primary: {
-          DEFAULT: "#8B5CF6",
+          DEFAULT: "#7C3AED",
           foreground: "#FFFFFF",
-          hover: "#7C3AED",
+          hover: "#6D28D9",
         },
         secondary: {
           DEFAULT: "#22D3EE",
@@ -34,7 +34,7 @@ export default {
         text: "#F9FAFB",
         border: "#273044",
         input: "#273044",
-        ring: "#8B5CF6",
+        ring: "#7C3AED",
         surface: "#1E293B",
         accent: {
           DEFAULT: "#1E293B",

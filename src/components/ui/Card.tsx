@@ -23,7 +23,7 @@ export function Card({
     <div
       className={cn(
         'bg-card border border-border rounded-2xl transition-all duration-200',
-        hover && 'hover:border-primary-hover hover:shadow-lg hover:shadow-primary/5',
+        hover && 'hover:border-primary-hover hover:shadow-lg hover:shadow-black/5',
         paddings[padding],
         className,
       )}

@@ -37,10 +37,9 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(139,92,246,0.18),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(34,211,238,0.12),_transparent_30%)]" />
       <div className="w-full max-w-md relative">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-gradient text-xl font-bold text-white shadow-lg shadow-primary/40">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-xl font-bold text-white shadow-lg shadow-black/30">
             P
           </div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">
@@ -53,7 +52,7 @@ export default function Login() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-border bg-card/90 p-6 shadow-2xl shadow-black/20 backdrop-blur">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-2xl shadow-black/20">
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignUp && (
               <Input
@@ -106,7 +105,7 @@ export default function Login() {
               e.preventDefault();
               setIsSignUp(!isSignUp);
             }}
-            className="text-primary hover:underline font-medium"
+            className="text-[#A78BFA] hover:underline font-medium"
           >
             {isSignUp ? 'Sign in' : 'Sign up'}
           </Link>
